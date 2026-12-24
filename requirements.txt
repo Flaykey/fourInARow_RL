@@ -1,0 +1,5 @@
+torch
+pygame-ce
+numpy
+matplotlib
+pandas
