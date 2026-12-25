@@ -47,7 +47,7 @@ def exploit(game : Game , state):
             v = q_table[key]
         else:
             q_table[key] = 0
-            v = 0
+            return random.choice(avail_act)
         if pre < v:
             pre = v
             act = i
@@ -62,7 +62,7 @@ def action(game : Game , depth):
     if r < epsilon:
         a = explore(game)
 
-    r , ended = game.step(a , 1)
+    r , ended = game.step(a , depth)
 
     reward_seq.append([*state , a , r])
     key = tuple([*state , a])
@@ -85,9 +85,9 @@ def updateQTable():
         q_table[state] = q_table[state] + alpha * (seq[-1] - q_table[state])
 
 epsilon_min = 0.05
-epsilon_decay = 0.99999
-depth = 0
-for episode in range(1 , 2_000_0):
+epsilon_decay = 0.9999
+depth = 1
+for episode in range(1 , 2_000_00):
 
     game.resetGame()
     episode_end = False
@@ -105,8 +105,8 @@ for episode in range(1 , 2_000_0):
         epsilon_min,
         epsilon * epsilon_decay
     )
-    if episode % 5_000 == 0:
-        # depth += 1
+    if episode % 1_00_00 == 0:
+        depth = min(5 , depth +1)
 
         game.drawGame()
         pygame.display.flip()
