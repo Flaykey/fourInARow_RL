@@ -199,6 +199,8 @@ class Game:
         return score
 
     def makeMove(self,x):
+        if x is None:
+            return
         y = (self.ROWS - self.col_height[x] - 1 )
         bit = self.COLS - ( x + 1)
         if y < 0:
@@ -313,6 +315,14 @@ class Game:
         return best
     
     def bestMove(self,depth, maximizing):
+        if depth == 0:
+            actions = []
+            for i , h in enumerate(self.col_height):
+                if h == self.ROWS:
+                    continue
+                actions.append(i)
+
+            return random.choice(actions)
         best_score = float("-inf") if maximizing else float("inf")
         best_moves = []
         for i in range(self.COLS):
@@ -333,11 +343,20 @@ class Game:
         return random.choice(best_moves)    
 
     def drawGame(self):
+        self.screen.fill("black")
         self.drawGrid()
         self.drawDiscs()
 
-    def step(self,x):
+    def step(self,x,depth):
         self.makeMove(x)
-        move = self.bestMove(5,False)
+        h1 = self.heuristicScore()
+        if ( self.blueWon()):
+            return 100 , True
+        move = self.bestMove(depth,False)
         self.makeMove(move)
+        if ( self.redWon()):
+            return -100 , True
+        h2 = self.heuristicScore()
+
+        return h2 - h1 , False
 
